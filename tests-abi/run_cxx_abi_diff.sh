@@ -47,7 +47,7 @@ mkdir $NEWBUILD
 
 pushd $OLDBUILD
 git checkout $OLDVER
-cmake .. -DCMAKE_C_FLAGS="-g -Og" -DENABLE_TESTS=OFF
+cmake .. -DCMAKE_CXX_FLAGS="-g -Og" -DENABLE_TESTS=OFF
 make -j 4
 abi-dumper cxx4/libnetcdf-cxx4.so -o /output/ABI-CXX-$OLDVER.dump -lver $OLDVER
 git reset --hard
