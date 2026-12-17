@@ -7,7 +7,7 @@ H5VER=""
 H4VER=""
 H5COMPRESSION="bz2"
 H5UNTAR="tar -jxf"
-PNETCDFVER="1.14.0"
+PNETCDFVER="1.15.1"
 NCCOMP="gcc"
 NUMPROC=$(nproc)
 DOPAR=""
@@ -346,7 +346,7 @@ elif [ "x${USEBUILD}" = "xcmake" ]; then
     rm -rf build
     LDFLAGS="${LDFLAGS_TMP}"
     unset LDFLAGS_TMP
-
+    cd ..
 fi
 
 if [ "x$DOPAR" = "xTRUE" ]; then
