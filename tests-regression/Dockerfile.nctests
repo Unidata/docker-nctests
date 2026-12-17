@@ -11,10 +11,11 @@
 #   All other platforms continue to use ubuntu:24.04.
 #
 #FROM ubuntu:22.04
-FROM ubuntu:24.04 AS base-amd64
-FROM ubuntu:24.04 AS base-arm64
-FROM ubuntu:24.04 AS base-s390x
-FROM debian:bookworm AS base-386
+FROM ubuntu:26.04 AS base-amd64
+FROM ubuntu:26.04 AS base-arm64
+FROM ubuntu:26.04 AS base-s390x
+#FROM debian:bookworm AS base-386
+FROM debian:trixie AS base-386
 
 ARG TARGETARCH=amd64
 FROM base-${TARGETARCH}
