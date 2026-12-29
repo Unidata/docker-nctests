@@ -345,6 +345,9 @@ if [ "${H5PACKAGE}" = "TRUE" ]; then
     ${SUDOCMD} ln -s /usr/lib/$(uname -m)-linux-gnu/hdf5/serial/libhdf5_fortran.a /usr/lib/libhdf5_fortran.a
     ${SUDOCMD} ldconfig
 
+    # PNetCDF Only install (-z)
+    ${SUDOCMD} /home/tester/install_hdf5.sh -z -c "${USE_CC}" -d "${H5VER}" -j "${TESTPROC}" -t "${TARGDIR}" "${TMPROS3OPT}"
+
 else 
     if [ ! -d "${TARGDIR}" ]; then
         echo "Building HDF5 ${H5VER} from source."

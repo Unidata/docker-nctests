@@ -3,6 +3,7 @@
 # Utility bottle script to take  argument and install hdf5.
 #
 
+PNCONLY=""
 H5VER=""
 H4VER=""
 H5COMPRESSION="bz2"
@@ -65,7 +66,9 @@ dosummary() {
     echo -e "Processors to use:\t\t${NUMPROC}"
     echo -e "Build system:\t\t\t${USEBUILD}"
     echo -e "Debug Symbols:\t\t\t${BUILDDEBUG}"
-
+    if [ "${PNCONLY}" != "" ]; then
+        echo -e "\to PNetCDF Only: ${PNCONLY}"
+    fi
     echo
     
     echo -e ""
@@ -86,7 +89,8 @@ dohelp() {
     echo -e "\t-j | --cpus:\t\tNumber of processors to use (default: $(nproc))"
     echo -e "\t-p | --pncver:\t\tVersion of pnetcdf to install (mpicc only)(default: 1.12.3)"
     echo -e "\t-t | --targdir:\t\tTarget directory to install to (default ${TARGDIR})"
-    echo -e "\t-v | --disable-ros3:\t Disable ROS3 VFD"
+    echo -e "\t-v | --disable-ros3:\tDisable ROS3 VFD"
+    echo -e "\t-z | --pnc-only:\tInstall PNetCDF Only, skip hdf5"
     echo -e ""  
     echo -e "Example:"
     echo -e "\t$ $0 -d 1.14.4 -a -3 -j 4 -c gcc -t /usr/local"
@@ -101,7 +105,7 @@ if [ $# -lt 1 ]; then
     exit
 fi
 ALLARGS="$@"
-LONGARGS=$(getopt -o a:c:d:hj:p:t:v --long hh5suffix:,compiler:,h5ver:,help,cpus:,pncver:,targdir:,disable-ros3 -- "$@")
+LONGARGS=$(getopt -o a:c:d:hj:p:t:vz --long hh5suffix:,compiler:,h5ver:,help,cpus:,pncver:,targdir:,disable-ros3,pnc-only -- "$@")
 
 #echo "LONGARGS: ${LONGARGS}"
 eval set -- $LONGARGS
@@ -148,6 +152,10 @@ do
             ROS3OPT_CMAKE="-DHDF5_ENABLE_ROS3_VFD=OFF"
             shift
             ;;
+        -z | --pnc-only)
+            PNCONLY="TRUE"
+            shift
+            ;;
        --) shift; break ;;
         *) 
             dohelp
@@ -162,6 +170,33 @@ done
 
 dosummary
 
+##
+# Logic for PNetCDF Only
+#
+##
+if [ "x$PNCONLY" = "xTRUE" ]; then
+    PNDIR="pnetcdf-${PNETCDFVER}"
+    PNFILE="${PNDIR}.tar.gz"
+    PNURL="https://parallel-netcdf.github.io/Release/${PNFILE}"
+    if [ ! -f "${PNFILE}" ]; then
+        echo -e "\t\to Fetching ${PNURL}"
+        wget "${PNURL}"
+    else
+        echo -e "\t\to File ${PNFILE} exists."
+    fi
+
+    echo -e "\to pNetCDF ONLY"
+    tar -zxf "${PNFILE}"
+    cd "${PNDIR}"
+    autoreconf -if 
+    CFLAGS="${CFLAGS}" CC="${NCCOMP}" ./configure ${BUILDARGAC} --prefix="${TARGDIR}"
+    make -j "${NUMPROC}"
+
+    make install -j "${NUMPROC}"
+    make clean -j "${NUMPROC}"
+    cd ..
+    rm -rf "${PNDIR}"
+fi
 
 
 ##
